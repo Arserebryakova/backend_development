@@ -1,0 +1,8 @@
+fastapi[standard]==0.163.1
+pydantic==2.14.3
+asyncpg==0.32.0
+aiokafka==0.13.0
+psycopg2-binary==2.9.13
+# Dependencies of yandex-pgmigrate; install the migrator separately with --no-deps.
+sqlparse==0.6.1
+PyYAML==6.0.3
