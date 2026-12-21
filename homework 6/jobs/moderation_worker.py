@@ -18,10 +18,10 @@ from jobs.kafka import bootstrap_servers, open_producer
 from moderation_events import DLQ_TOPIC, REQUESTS_TOPIC, ModerationRequestEvent
 from observability.tracing import configure_logging, trace, trace_id
 from repositories.cache import optional_cache
-from storage.redis import PredictionCache, create_redis
-from storage.advertisements import AdvertisementStorage
 from schemas import DatabaseId
 from services.moderation import ModelError, ModerationService
+from storage.advertisements import AdvertisementStorage
+from storage.redis import PredictionCache, create_redis
 
 logger = logging.getLogger(__name__)
 messages = Counter("moderation_messages_total", "Final message outcomes", ["status"])

@@ -5,7 +5,12 @@ from pydantic import StrictBool
 
 from dependencies import get_moderation_service, get_prediction_repository
 from repositories.predictions import PredictionRepository
-from schemas import DatabaseId, ErrorResponse, PredictionRequest, ValidationErrorResponse
+from schemas import (
+    DatabaseId,
+    ErrorResponse,
+    PredictionRequest,
+    ValidationErrorResponse,
+)
 from services.moderation import ModerationService
 from services.prediction_audit import audit_prediction
 

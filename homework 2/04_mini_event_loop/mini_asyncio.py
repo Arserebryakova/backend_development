@@ -5,6 +5,7 @@
 Ожидающие задачи убираются из очереди до получения результата.
 """
 
+import heapq
 import time
 from collections import deque
 from collections.abc import Generator
@@ -69,17 +70,13 @@ class Scheduler:
 
     def _wake_sleeping(self) -> None:
         now = time.monotonic()
-        still: list[tuple[float, int, Task]] = []
-        for wake_at, tid, task in self.sleeping:
-            if wake_at <= now:
-                self.ready.append((tid, task, None))
-            else:
-                still.append((wake_at, tid, task))
-        self.sleeping = still
+        while self.sleeping and self.sleeping[0][0] <= now:
+            _, tid, task = heapq.heappop(self.sleeping)
+            self.ready.append((tid, task, None))
 
     def _idle_wait_or_deadlock(self) -> None:
         if self.sleeping:
-            next_wake = min(w for w, _, _ in self.sleeping)
+            next_wake = self.sleeping[0][0]
             # Здесь можно ждать: готовых задач нет. Так цикл не крутится впустую.
             time.sleep(max(0.0, next_wake - time.monotonic()))
         elif self.waiters:
@@ -102,7 +99,7 @@ class Scheduler:
 
     def _handle_syscall(self, tid: int, task: Task, syscall: Any) -> None:  # noqa: ANN401
         if isinstance(syscall, Sleep):
-            self.sleeping.append((time.monotonic() + syscall.duration, tid, task))
+            heapq.heappush(self.sleeping, (time.monotonic() + syscall.duration, tid, task))
         elif isinstance(syscall, AwaitTask):
             if syscall.tid in self.results:
                 self.ready.append((tid, task, self.results[syscall.tid]))

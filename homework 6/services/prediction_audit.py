@@ -1,8 +1,8 @@
 import logging
 from datetime import UTC, datetime
 
-from observability.tracing import trace_id
 from log_files import LOG_DIR, append_json_line
+from observability.tracing import trace_id
 
 logger = logging.getLogger(__name__)
 AUDIT_LOG_PATH = LOG_DIR / "predictions.jsonl"

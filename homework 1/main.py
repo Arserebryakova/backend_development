@@ -2,7 +2,6 @@ import logging
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
 
 from routers.predict import router as prediction_router
@@ -23,12 +22,8 @@ async def root() -> dict[str, str]:
 async def validation_exception_handler(
     request: Request, exc: RequestValidationError
 ) -> JSONResponse:
-    # Do not echo request data or validator internals in the response.
-    errors = [
-        {"loc": list(error["loc"]), "msg": error["msg"], "type": error["type"]}
-        for error in exc.errors()
-    ]
-    response = ValidationErrorResponse(detail=errors)
+    # ValidationIssue exposes only loc, msg and type, never the submitted value.
+    response = ValidationErrorResponse(detail=exc.errors())
     return JSONResponse(status_code=400, content=response.model_dump())
 
 
@@ -40,12 +35,17 @@ async def internal_exception_handler(request: Request, exc: Exception) -> JSONRe
     return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
 
+default_openapi = app.openapi
+
+
 def custom_openapi() -> dict:
     if app.openapi_schema is None:
-        schema = get_openapi(title=app.title, version=app.version, routes=app.routes)
-        # Request validation uses 400 instead of FastAPI's default 422.
-        schema["paths"]["/predict"]["post"]["responses"].pop("422", None)
-        app.openapi_schema = schema
+        schema = default_openapi()
+        # Validation errors use HTTP 400 for every endpoint.
+        for path in schema["paths"].values():
+            for operation in path.values():
+                if isinstance(operation, dict):
+                    operation.get("responses", {}).pop("422", None)
     return app.openapi_schema
 
 

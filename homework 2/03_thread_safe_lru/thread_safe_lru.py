@@ -12,8 +12,8 @@
     "key" in cache                         # bool
 """
 
-from collections import OrderedDict
 import threading
+from collections import OrderedDict
 
 
 class LRUCache[K, V]:

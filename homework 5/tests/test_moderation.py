@@ -2,8 +2,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from services import moderation
 from schemas import PredictionRequest
+from services import moderation
 from services.moderation import ModerationService
 
 

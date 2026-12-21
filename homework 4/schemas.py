@@ -5,13 +5,15 @@ from pydantic import BaseModel, ConfigDict, Field
 DatabaseId = Annotated[int, Field(gt=0, le=2**31 - 1)]
 
 
-class PredictionRequest(BaseModel):
+class StrictInput(BaseModel):
     model_config = ConfigDict(
         strict=True,
         extra="forbid",
         str_strip_whitespace=True,
     )
 
+
+class PredictionRequest(StrictInput):
     seller_id: int = Field(gt=0)
     is_verified_seller: bool
     item_id: int = Field(gt=0)
@@ -21,13 +23,7 @@ class PredictionRequest(BaseModel):
     images_qty: int = Field(ge=0)
 
 
-class UserCreate(BaseModel):
-    model_config = ConfigDict(
-        strict=True,
-        extra="forbid",
-        str_strip_whitespace=True,
-    )
-
+class UserCreate(StrictInput):
     first_name: str = Field(min_length=1)
     last_name: str = Field(min_length=1)
     is_verified: bool
@@ -35,17 +31,11 @@ class UserCreate(BaseModel):
 
 
 class User(UserCreate):
-    id: int = Field(gt=0, le=2**31 - 1)
+    id: DatabaseId
 
 
-class AdvertisementCreate(BaseModel):
-    model_config = ConfigDict(
-        strict=True,
-        extra="forbid",
-        str_strip_whitespace=True,
-    )
-
-    seller_id: int = Field(gt=0, le=2**31 - 1)
+class AdvertisementCreate(StrictInput):
+    seller_id: DatabaseId
     name: str = Field(min_length=1)
     description: str = Field(min_length=1)
     category: int = Field(gt=0, le=2**31 - 1)
@@ -53,7 +43,7 @@ class AdvertisementCreate(BaseModel):
 
 
 class Advertisement(AdvertisementCreate):
-    id: int = Field(gt=0, le=2**31 - 1)
+    id: DatabaseId
 
 
 class AsyncPredictionRequest(BaseModel):

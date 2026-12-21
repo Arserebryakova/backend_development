@@ -7,8 +7,8 @@ from fastapi import FastAPI
 
 from observability import metrics
 from observability.tracing import configure_logging
-from storage.redis import PredictionCache, create_redis
 from services.moderation import SyncModerationService
+from storage.redis import PredictionCache, create_redis
 
 DEFAULT_DATABASE_URL = "postgresql://postgres:postgres@localhost:5435/hw"
 TRANSIENT_DATABASE_ERRORS = (
