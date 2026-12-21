@@ -1,0 +1,1 @@
+*/5 * * * * cd "/opt/backend_development/homework 5" && "/opt/backend_development/homework 5/.venv/bin/python" -m jobs.moderation_monitor >> "/opt/backend_development/homework 5/logs/moderation_monitor.cron.log" 2>&1
