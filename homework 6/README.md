@@ -16,7 +16,7 @@ pgmigrate -d db -t latest migrate
 python -m scripts.seed
 ```
 
-PostgreSQL доступен по адресу `postgresql://postgres:postgres@localhost:5435/hw`, Redis по адресу `redis://localhost:6379/0`, брокер по адресу `localhost:9092`. Консоль Redpanda открывается на [localhost:8080](http://localhost:8080). Если контейнеры ДЗ 5 ещё работают, остановите их в папке предыдущего задания командой `docker compose stop`, чтобы освободить порты.
+PostgreSQL доступен по адресу `postgresql://postgres:postgres@localhost:5435/hw`, Redis по адресу `redis://localhost:6379/0`, брокер по адресу `localhost:9092`. Консоль Redpanda открывается на [localhost:8080](http://localhost:8080).
 
 Адреса можно переопределить через `DATABASE_URL`, `REDIS_URL` и `KAFKA_BOOTSTRAP_SERVERS`. Для другой базы примените миграции командой `pgmigrate -d db -c "$DATABASE_URL" -t latest migrate`. Поверх схемы ДЗ 5 применяется миграция V004. Она добавляет `trace_id` в outbox.
 
