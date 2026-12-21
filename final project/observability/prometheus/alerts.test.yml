@@ -1,0 +1,38 @@
+rule_files:
+  - alerts.yml
+evaluation_interval: 1m
+tests:
+  # Последние 10 минут — 20% ошибок, но за час ещё меньше 7,2%.
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="api",path="/simple_predict",status="200"}'
+        values: '0+100x50 5080+80x9'
+      - series: 'http_requests_total{job="api",path="/simple_predict",status="503"}'
+        values: '0+0x50 20+20x9'
+    alert_rule_test:
+      - eval_time: 60m
+        alertname: SimplePredictErrorBudgetBurn
+        exp_alerts: []
+
+  # Долгая авария, затем 10 минут штатной работы. Часовое окно всё ещё плохое.
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="api",path="/simple_predict",status="200"}'
+        values: '0+80x50 4100+100x9'
+      - series: 'http_requests_total{job="api",path="/simple_predict",status="503"}'
+        values: '0+20x50 1000+0x9'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: SimplePredictErrorBudgetBurn
+        exp_alerts: []
+      - eval_time: 50m
+        alertname: SimplePredictErrorBudgetBurn
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "Быстро расходуется бюджет ошибок /simple_predict"
+              description: "Доля ответов 5xx выше 7,2% за час и за последние 5 минут."
+      - eval_time: 60m
+        alertname: SimplePredictErrorBudgetBurn
+        exp_alerts: []

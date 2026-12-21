@@ -1,0 +1,4 @@
+SHELL=/bin/sh
+PROJECT="/opt/backend_development/final project"
+*/5 * * * * cd "$PROJECT" && .venv/bin/python -m jobs.moderation_monitor
+15 3 * * * cd "$PROJECT" && .venv/bin/python -m jobs.cleanup
