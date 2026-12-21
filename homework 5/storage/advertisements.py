@@ -3,7 +3,7 @@ import asyncpg
 from schemas import Advertisement, AdvertisementCreate, PredictionRequest
 
 
-class AdvertisementRepository:
+class AdvertisementStorage:
     def __init__(self, connection: asyncpg.Connection) -> None:
         self._connection = connection
 

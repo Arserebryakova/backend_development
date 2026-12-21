@@ -5,7 +5,6 @@ from redis.asyncio import Redis
 
 from schemas import ItemPrediction, ModerationResult
 
-
 # Пользователь обычно повторяет запрос в течение нескольких минут. Десять минут
 # покрывают это окно и ограничивают память для объявлений, к которым больше не обращаются.
 CACHE_TTL_SECONDS = 10 * 60

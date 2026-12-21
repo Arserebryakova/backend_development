@@ -11,6 +11,7 @@ from jobs.outbox_relay import publish_batch
 from moderation_events import DLQ_TOPIC, REQUESTS_TOPIC, ModerationRequestEvent
 from repositories.moderation_tasks import ModerationTaskRepository
 from services.moderation import ModerationService
+from storage.moderation_tasks import PostgresModerationStorage
 
 pytestmark = pytest.mark.integration
 
@@ -22,7 +23,7 @@ def producer():
 
 @pytest.fixture
 async def queued_task(pool, cache, db_connection, db_advertisement):
-    repository = ModerationTaskRepository(pool, cache)
+    repository = ModerationTaskRepository(PostgresModerationStorage(pool), cache)
     task_id = await repository.enqueue(db_advertisement.id)
     row = await db_connection.fetchrow("SELECT key, payload FROM outbox")
     return task_id, ConsumerRecord(
@@ -101,7 +102,7 @@ async def test_relay_retries_record_after_publish_failure(pool, producer, db_con
 
 async def test_worker_skips_duplicate(pool, cache, producer, service, consumer, queued_task, db_connection):
     task_id, message = queued_task
-    assert (await ModerationTaskRepository(pool, cache).get_result(task_id)).status == 'pending'
+    assert (await ModerationTaskRepository(PostgresModerationStorage(pool), cache).get_result(task_id)).status == 'pending'
     consumer.__aiter__.return_value = [message, message]
 
     await moderation_worker.consume(consumer, pool, producer, service, cache)
@@ -110,7 +111,7 @@ async def test_worker_skips_duplicate(pool, cache, producer, service, consumer, 
     producer.send_and_wait.assert_not_awaited()
     event = ModerationRequestEvent.model_validate_json(message.value)
     assert await db_connection.fetchval("SELECT event_id FROM processed_events") == event.event_id
-    result = await ModerationTaskRepository(pool, cache).get_result(task_id)
+    result = await ModerationTaskRepository(PostgresModerationStorage(pool), cache).get_result(task_id)
     assert (result.status, result.is_violation) == ("completed", True)
     assert consumer.commit.await_count == 2
     consumer.commit.assert_awaited_with({TopicPartition(REQUESTS_TOPIC, 2): 14})
@@ -122,7 +123,7 @@ async def test_worker_retries_timeouts(pool, cache, producer, service, consumer,
 
     await moderation_worker.consume(consumer, pool, producer, service, cache)
 
-    result = await ModerationTaskRepository(pool, cache).get_result(task_id)
+    result = await ModerationTaskRepository(PostgresModerationStorage(pool), cache).get_result(task_id)
     assert (result.status, result.is_violation) == ("completed", True)
     assert service.predict.call_count == 3
     assert sleep.await_count == 2
@@ -135,7 +136,7 @@ async def test_worker_sends_failure_to_dlq_before_commit(
     delete_item, pool, cache, producer, service, consumer, queued_task, db_advertisement, db_connection, sleep
 ):
     task_id, message = queued_task
-    assert (await ModerationTaskRepository(pool, cache).get_result(task_id)).status == 'pending'
+    assert (await ModerationTaskRepository(PostgresModerationStorage(pool), cache).get_result(task_id)).status == 'pending'
     if delete_item:
         await db_connection.execute("DELETE FROM advertisements WHERE id = $1", db_advertisement.id)
     else:
@@ -143,7 +144,7 @@ async def test_worker_sends_failure_to_dlq_before_commit(
 
     async def check_commit(offsets):
         producer.send_and_wait.assert_awaited_once()
-        result = await ModerationTaskRepository(pool, cache).get_result(task_id)
+        result = await ModerationTaskRepository(PostgresModerationStorage(pool), cache).get_result(task_id)
         assert result.status == "failed"
         assert result.is_violation is None
         assert result.error_message
@@ -179,6 +180,6 @@ async def test_failed_dlq_publish_does_not_commit(
         await moderation_worker.consume(consumer, pool, producer, service, cache)
 
     consumer.commit.assert_not_awaited()
-    result = await ModerationTaskRepository(pool, cache).get_result(task_id)
+    result = await ModerationTaskRepository(PostgresModerationStorage(pool), cache).get_result(task_id)
     assert result.status == "pending"
     assert await db_connection.fetchval("SELECT count(*) FROM processed_events") == 0

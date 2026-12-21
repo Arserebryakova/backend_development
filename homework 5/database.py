@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 import asyncpg
 from fastapi import FastAPI
 
-from prediction_cache import PredictionCache, create_redis
+from storage.redis import PredictionCache, create_redis
 
 DEFAULT_DATABASE_URL = "postgresql://postgres:postgres@localhost:5435/hw"
 TRANSIENT_DATABASE_ERRORS = (

@@ -3,10 +3,13 @@ from fastapi import Request
 from repositories.moderation_tasks import ModerationTaskRepository
 from repositories.predictions import PredictionRepository
 from services.moderation import ModerationService
+from storage.moderation_tasks import PostgresModerationStorage
+from storage.predictions import PostgresPredictionStorage
 
 
 def get_prediction_repository(request: Request) -> PredictionRepository:
-    return PredictionRepository(request.app.state.db_pool, request.app.state.prediction_cache)
+    storage = PostgresPredictionStorage(request.app.state.db_pool)
+    return PredictionRepository(storage, request.app.state.prediction_cache)
 
 
 def get_moderation_service() -> ModerationService:
@@ -14,4 +17,5 @@ def get_moderation_service() -> ModerationService:
 
 
 def get_moderation_task_repository(request: Request) -> ModerationTaskRepository:
-    return ModerationTaskRepository(request.app.state.db_pool, request.app.state.prediction_cache)
+    storage = PostgresModerationStorage(request.app.state.db_pool)
+    return ModerationTaskRepository(storage, request.app.state.prediction_cache)

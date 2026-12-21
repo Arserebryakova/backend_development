@@ -1,6 +1,6 @@
 import pytest
 
-from prediction_cache import CACHE_TTL_SECONDS
+from storage.redis import CACHE_TTL_SECONDS
 
 
 @pytest.mark.integration

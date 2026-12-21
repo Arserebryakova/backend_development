@@ -3,7 +3,7 @@ import asyncpg
 from schemas import User, UserCreate
 
 
-class UserRepository:
+class UserStorage:
     def __init__(self, connection: asyncpg.Connection) -> None:
         self._connection = connection
 

@@ -12,14 +12,14 @@ import psycopg2
 import pytest
 from httpx import ASGITransport, AsyncClient
 from psycopg2 import sql
+from redis.asyncio import Redis
 
 from database import DEFAULT_DATABASE_URL
-from redis.asyncio import Redis
-from prediction_cache import PredictionCache
 from main import app
-from repositories.advertisements import AdvertisementRepository
-from repositories.users import UserRepository
 from schemas import AdvertisementCreate, UserCreate
+from storage.advertisements import AdvertisementStorage
+from storage.redis import PredictionCache
+from storage.users import UserStorage
 
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 
@@ -79,12 +79,12 @@ async def db_connection(test_database_url):
 
 @pytest.fixture
 def users(db_connection):
-    return UserRepository(db_connection)
+    return UserStorage(db_connection)
 
 
 @pytest.fixture
 def advertisements(db_connection):
-    return AdvertisementRepository(db_connection)
+    return AdvertisementStorage(db_connection)
 
 
 @pytest.fixture

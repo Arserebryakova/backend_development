@@ -11,15 +11,15 @@ from aiokafka import AIOKafkaConsumer, AIOKafkaProducer, ConsumerRecord, TopicPa
 from aiokafka.errors import KafkaError
 from asyncpg import Connection, Pool
 from pydantic import TypeAdapter, ValidationError
+from redis.exceptions import RedisError
 
 from database import TRANSIENT_DATABASE_ERRORS, create_pool
 from jobs.kafka import bootstrap_servers, open_producer
 from moderation_events import DLQ_TOPIC, REQUESTS_TOPIC, ModerationRequestEvent
-from repositories.advertisements import AdvertisementRepository
-from prediction_cache import PredictionCache, create_redis
-from redis.exceptions import RedisError
 from schemas import DatabaseId
 from services.moderation import ModerationService
+from storage.advertisements import AdvertisementStorage
+from storage.redis import PredictionCache, create_redis
 
 logger = logging.getLogger(__name__)
 MAX_ATTEMPTS = 3
@@ -81,7 +81,7 @@ async def process_event(
             if task["status"] != "pending":
                 return
 
-            advertisement = await AdvertisementRepository(connection).get_prediction_data(
+            advertisement = await AdvertisementStorage(connection).get_prediction_data(
                 event.item_id
             )
             if advertisement is None:

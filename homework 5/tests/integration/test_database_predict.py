@@ -5,7 +5,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from main import app
-from repositories.advertisements import AdvertisementRepository
+from storage.advertisements import AdvertisementStorage
 
 pytestmark = pytest.mark.integration
 
@@ -68,7 +68,7 @@ async def test_simple_predict_reloads_changed_inputs_on_cache_miss(
 async def test_prediction_fetches_data_with_one_query(db_connection, db_advertisement):
     queries = []
     with db_connection.query_logger(queries.append):
-        result = await AdvertisementRepository(db_connection).get_prediction_data(
+        result = await AdvertisementStorage(db_connection).get_prediction_data(
             db_advertisement.id
         )
     # asyncpg schedules logger callbacks on the event loop.
